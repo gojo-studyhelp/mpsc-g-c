@@ -1036,6 +1036,15 @@
                         <input type="number" id="adminChBonusXp" min="0" max="5000" value="150" />
                       </div>
 
+                      <div class="form-group admin-col-span-2">
+                        <label for="adminChFeedbackMode">Verification &amp; Speed Mode</label>
+                        <select id="adminChFeedbackMode">
+                          <option value="SPEED">⚡ Speed Mode — 0ms Instant Feedback (Final score still verified on server)</option>
+                          <option value="SECURE_IMMEDIATE">🛡️ Secure Immediate — Answers hidden from browser (~1s fast server check)</option>
+                          <option value="SECURE_EXAM">🔒 Secure Exam Mode — 0ms clicks, answers revealed only after Submit</option>
+                        </select>
+                      </div>
+
                       <div class="form-group">
                         <label for="adminChStartAt">Start Date/Time (Optional, IST)</label>
                         <input type="datetime-local" id="adminChStartAt" />
