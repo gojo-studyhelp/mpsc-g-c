@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Civil Katta Exam Arena — MPSC &amp; Civil Engineering Practice</title>
+  <meta name="description" content="Gamified flashcard MCQ platform for Civil Katta students preparing for MPSC, MJP, PWD, WRD, and PMC exams." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Confetti Overlay Canvas -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Global Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="assertive">
+    <div class="loader-card">
+      <div class="spinner"></div>
+      <p id="loadingMessage">Connecting to Civil Katta Arena...</p>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       TOP NAVIGATION BAR (Shown when logged in)
+       ====================================================================== -->
+  <header id="appHeader" class="app-header hidden">
+    <div class="container header-inner">
+      <div class="brand-group" id="brandHomeBtn" role="button" tabindex="0">
+        <div class="brand-logo">CK</div>
+        <div>
+          <div class="brand-title" id="headerBrandTitle">Civil Katta Exam Arena</div>
+          <div class="brand-sub">MPSC • MJP • PWD • WRD • PMC</div>
+        </div>
+      </div>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-pill active" data-nav="dashboard" id="navDashboardBtn">
+          <span>🎯</span> Arena
+        </button>
+        <button type="button" class="nav-pill" data-nav="performance" id="navPerformanceBtn">
+          <span>📊</span> Performance
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="xp-pill" title="Your Arena Level and XP">
+          <span class="xp-level" id="headerLevelBadge">Lv. 1</span>
+          <span class="xp-amount" id="headerXpBadge">0 XP</span>
+        </div>
+
+        <button type="button" class="icon-btn" id="soundToggleBtn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+          🔊
+        </button>
+        <button type="button" class="icon-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme" aria-label="Toggle Light or Dark Theme">
+          ☀️
+        </button>
+
+        <div class="student-chip">
+          <div class="student-avatar" id="headerStudentAvatar">S</div>
+          <span class="student-name" id="headerStudentName">Student</span>
+        </div>
+
+        <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <!-- ====================================================================
+         VIEW 1: AUTHENTICATION (Login, Registration + Email OTP, Reset)
+         ==================================================================== -->
+    <section id="authView" class="auth-view">
+      <div class="container auth-grid">
+        <!-- Left Showcase -->
+        <div class="auth-hero">
+          <div class="hero-pill">🏛️ CIVIL KATTA COMPETITIVE PORTAL</div>
+          <h1 class="auth-hero-title" id="authHeroTitle">Civil Katta Exam Arena</h1>
+          <p class="auth-hero-desc">
+            Master <strong>MPSC, MJP, PWD, WRD &amp; PMC</strong> examinations with interactive bilingual (English &amp; मराठी) flashcard MCQs, instant explanations, streaks, and deep topic-level analytics.
+          </p>
+
+          <div class="hero-features">
+            <div class="feature-tile">
+              <span class="feature-icon">⚡</span>
+              <div>
+                <strong>Flashcard MCQ Mode</strong>
+                <p>Immediate answer reveal, explanations &amp; Important Points to Remember.</p>
+              </div>
+            </div>
+            <div class="feature-tile">
+              <span class="feature-icon">🔐</span>
+              <div>
+                <strong>OTP-Verified Student Accounts</strong>
+                <p>Secure email verification, salted password hashing &amp; private score history.</p>
+              </div>
+            </div>
+            <div class="feature-tile">
+              <span class="feature-icon">📈</span>
+              <div>
+                <strong>Smart Weak-Topic Radar</strong>
+                <p>Track accuracy across 9 subjects and drill weak subtopics in one click.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="auth-theme-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="authThemeToggleBtn">☀️ Switch Theme</button>
+          </div>
+        </div>
+
+        <!-- Right Auth Card -->
+        <div class="auth-card glass-card">
+          <div id="apiConfigWarning" class="alert alert-warning hidden">
+            <strong>Setup Required:</strong> Set your Google Apps Script Web App URL in <code>config.js</code> (<code>API_URL</code>) before registering or signing in.
+          </div>
+
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+            <button type="button" class="auth-tab" data-auth-tab="register">Register</button>
+            <button type="button" class="auth-tab" data-auth-tab="forgot">Forgot Password</button>
+          </div>
+
+          <!-- LOGIN FORM -->
+          <form id="loginForm" class="auth-form">
+            <div class="form-group">
+              <label for="loginIdentifier">Registered Name or Email Address</label>
+              <input type="text" id="loginIdentifier" placeholder="e.g. Aarav Patil or aarav@example.com" autocomplete="username" required />
+            </div>
+
+            <div class="form-group">
+              <label for="loginPassword">Password</label>
+              <div class="password-wrap">
+                <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required />
+                <button type="button" class="pw-toggle" data-target="loginPassword" aria-label="Show password">👁️</button>
+              </div>
+            </div>
+
+            <div class="form-row-between">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="rememberSession" checked />
+                <span>Keep me signed in</span>
+              </label>
+              <button type="button" class="link-btn" id="goToForgotBtn">Forgot Password?</button>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Sign In to Exam Arena 🚀</button>
+          </form>
+
+          <!-- REGISTER FORM (Step 1 + Step 2 OTP) -->
+          <div id="registerPanel" class="auth-form hidden">
+            <form id="registerDetailsForm">
+              <div class="form-group">
+                <label for="regName">Full Name</label>
+                <input type="text" id="regName" placeholder="Enter your full name" autocomplete="name" minlength="2" maxlength="80" required />
+              </div>
+
+              <div class="form-group">
+                <label for="regEmail">Email Address</label>
+                <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email" required />
+              </div>
+
+              <div class="form-group">
+                <label for="regPassword">Password</label>
+                <div class="password-wrap">
+                  <input type="password" id="regPassword" placeholder="Minimum 6 characters" autocomplete="new-password" minlength="6" required />
+                  <button type="button" class="pw-toggle" data-target="regPassword" aria-label="Show password">👁️</button>
+                </div>
+                <div class="pw-strength" id="regPwStrength">
+                  <div class="pw-strength-bar" id="regPwStrengthBar"></div>
+                </div>
+                <small class="hint-text" id="regPwStrengthLabel">Use 6+ characters with numbers or symbols for stronger security.</small>
+              </div>
+
+              <div class="form-group">
+                <label for="regConfirmPassword">Confirm Password</label>
+                <div class="password-wrap">
+                  <input type="password" id="regConfirmPassword" placeholder="Re-enter password" autocomplete="new-password" minlength="6" required />
+                  <button type="button" class="pw-toggle" data-target="regConfirmPassword" aria-label="Show password">👁️</button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block">Send 6-Digit Verification OTP 📧</button>
+            </form>
+
+            <form id="registerOtpForm" class="hidden">
+              <div class="otp-banner">
+                <span>📩</span>
+                <div>
+                  <strong>Verify Your Email</strong>
+                  <p>Enter the 6-digit OTP sent to <span id="regOtpTargetEmail" class="mono"></span></p>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="regOtpInput">6-Digit OTP Code</label>
+                <input type="text" id="regOtpInput" class="otp-input" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="000000" required />
+                <div class="form-row-between">
+                  <small class="hint-text">Expires in: <strong id="regOtpCountdown" class="mono">10:00</strong></small>
+                  <button type="button" class="link-btn" id="resendRegOtpBtn" disabled>Resend OTP</button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-success btn-block">Verify OTP &amp; Activate Account ✓</button>
+              <button type="button" class="btn btn-ghost btn-block" id="backToRegDetailsBtn">← Edit Registration Details</button>
+            </form>
+          </div>
+
+          <!-- FORGOT PASSWORD FORM -->
+          <div id="forgotPanel" class="auth-form hidden">
+            <form id="forgotEmailForm">
+              <p class="form-intro">Enter your registered email address to receive a 6-digit password reset OTP.</p>
+              <div class="form-group">
+                <label for="forgotEmail">Registered Email Address</label>
+                <input type="email" id="forgotEmail" placeholder="you@example.com" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Send Reset OTP 📧</button>
+            </form>
+
+            <form id="forgotResetForm" class="hidden">
+              <div class="otp-banner">
+                <span>🔑</span>
+                <div>
+                  <strong>Reset Password</strong>
+                  <p>Enter the OTP sent to <span id="resetOtpTargetEmail" class="mono"></span></p>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="resetOtpInput">6-Digit OTP Code</label>
+                <input type="text" id="resetOtpInput" class="otp-input" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="000000" required />
+              </div>
+
+              <div class="form-group">
+                <label for="resetNewPassword">New Password</label>
+                <div class="password-wrap">
+                  <input type="password" id="resetNewPassword" placeholder="Minimum 6 characters" minlength="6" required />
+                  <button type="button" class="pw-toggle" data-target="resetNewPassword" aria-label="Show password">👁️</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="resetConfirmPassword">Confirm New Password</label>
+                <div class="password-wrap">
+                  <input type="password" id="resetConfirmPassword" placeholder="Re-enter new password" minlength="6" required />
+                  <button type="button" class="pw-toggle" data-target="resetConfirmPassword" aria-label="Show password">👁️</button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-success btn-block">Verify OTP &amp; Update Password ✓</button>
+              <button type="button" class="btn btn-ghost btn-block" id="backToForgotEmailBtn">← Change Email</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 2: GAMIFIED DASHBOARD
+         ==================================================================== -->
+    <section id="dashboardView" class="dashboard-view hidden">
+      <div class="container">
+        <!-- Welcome Hero -->
+        <div class="welcome-hero glass-card">
+          <div class="welcome-left">
+            <div class="welcome-badge">🏆 READY FOR BATTLE</div>
+            <h1>Welcome back, <span id="dashStudentName" class="gradient-text">Aspirant</span>!</h1>
+            <p class="welcome-sub">Sharpen your MPSC, MJP, PWD, WRD &amp; PMC preparation with active-recall flashcard challenges.</p>
+
+            <div class="level-progress-wrap">
+              <div class="level-progress-labels">
+                <span id="dashLevelTitle">Level 1 Scholar</span>
+                <span id="dashXpProgressText" class="mono">0 / 250 XP to next level</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="dashXpBar" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="welcome-right">
+            <button type="button" class="btn btn-accent btn-lg" id="quickMixedQuizBtn">
+              ⚡ Launch Mixed Arena Quiz
+            </button>
+            <button type="button" class="btn btn-outline" id="dashViewPerfBtn">
+              📊 My Analytics &amp; Weak Topics
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue">📚</div>
+            <div>
+              <div class="stat-label">Available Questions</div>
+              <div class="stat-value" id="statTotalQuestions">0</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple">🎮</div>
+            <div>
+              <div class="stat-label">Exams Attempted</div>
+              <div class="stat-value" id="statExamsAttempted">0</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">🏅</div>
+            <div>
+              <div class="stat-label">Best Score</div>
+              <div class="stat-value" id="statBestScore">0%</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon amber">📈</div>
+            <div>
+              <div class="stat-label">Average Score</div>
+              <div class="stat-value" id="statAverageScore">0%</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon rose">🔥</div>
+            <div>
+              <div class="stat-label">Recent Performance</div>
+              <div class="stat-value stat-value-sm" id="statRecentPerf">No attempts yet</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Exam Configurator -->
+        <div class="configurator-card glass-card">
+          <div class="section-head">
+            <div>
+              <h2>🎯 Configure Custom Exam</h2>
+              <p>Pick a specific subject &amp; subtopic, or mix all 9 subjects together.</p>
+            </div>
+            <span class="matching-pill" id="matchingQuestionBadge">0 matching questions</span>
+          </div>
+
+          <div class="config-grid">
+            <div class="form-group">
+              <label for="examModeSelect">Exam Mode</label>
+              <select id="examModeSelect">
+                <option value="subject">Subject / Topic Wise</option>
+                <option value="mixed">Mixed Examination (All 9 Subjects)</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="subjectSelectGroup">
+              <label for="examSubjectSelect">Subject</label>
+              <select id="examSubjectSelect"></select>
+            </div>
+
+            <div class="form-group" id="subtopicSelectGroup">
+              <label for="examSubtopicSelect">Subtopic</label>
+              <select id="examSubtopicSelect">
+                <option value="ALL">All Subtopics</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Number of Questions</label>
+              <div class="count-pills" id="questionCountPills">
+                <button type="button" class="count-pill active" data-count="10">10</button>
+                <button type="button" class="count-pill" data-count="20">20</button>
+                <button type="button" class="count-pill" data-count="25">25</button>
+                <button type="button" class="count-pill" data-count="50">50</button>
+                <button type="button" class="count-pill" data-count="ALL">All</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="config-footer">
+            <button type="button" class="btn btn-primary btn-lg" id="startConfiguredExamBtn">
+              Start Flashcard Exam 🚀
+            </button>
+          </div>
+        </div>
+
+        <!-- 9 Subject Cards -->
+        <div class="section-head mt-lg">
+          <div>
+            <h2>🧭 Choose Your Subject Arena</h2>
+            <p>Click any subject card to practice directly or drill into a specific subtopic.</p>
+          </div>
+        </div>
+
+        <div id="subjectsGrid" class="subjects-grid"></div>
+
+        <!-- Recent Attempts Snapshot -->
+        <div class="glass-card mt-lg">
+          <div class="section-head">
+            <div>
+              <h2>🕒 Recent Exam Activity</h2>
+              <p>Your latest completed challenges (private to your account).</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="viewAllHistoryBtn">Full Performance Page →</button>
+          </div>
+          <div id="recentAttemptsContainer" class="recent-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 3: INTERACTIVE FLASHCARD EXAM
+         ==================================================================== -->
+    <section id="examView" class="exam-view hidden">
+      <div class="container exam-container">
+        <!-- Top Exam HUD -->
+        <div class="exam-hud glass-card">
+          <div class="hud-top">
+            <div class="hud-tags">
+              <span class="tag tag-subject" id="examHudSubject">Subject</span>
+              <span class="tag tag-subtopic" id="examHudSubtopic">Subtopic</span>
+            </div>
+
+            <div class="hud-metrics">
+              <div class="hud-pill" title="Current Score">
+                <span>🎯</span>
+                <strong id="examHudScore" class="mono">0</strong>
+              </div>
+              <div class="hud-pill streak-pill" title="Answer Streak">
+                <span>🔥</span>
+                <strong id="examHudStreak" class="mono">0x</strong>
+              </div>
+              <div class="hud-pill xp-hud-pill" title="XP Earned This Exam">
+                <span>⚡</span>
+                <strong id="examHudXp" class="mono">+0 XP</strong>
+              </div>
+              <div class="hud-pill" title="Elapsed Time">
+                <span>⏱️</span>
+                <strong id="examHudTimer" class="mono">00:00</strong>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" id="quitExamBtn">Exit</button>
+            </div>
+          </div>
+
+          <div class="hud-progress-row">
+            <span id="examProgressLabel" class="mono">Question 1 of 10</span>
+            <span id="examAnsweredCountLabel" class="mono">0 answered</span>
+          </div>
+          <div class="progress-track progress-track-lg">
+            <div class="progress-fill" id="examProgressBar" style="width: 0%;"></div>
+          </div>
+
+          <!-- Question Navigator Dots -->
+          <div id="questionPalette" class="question-palette" aria-label="Question navigator"></div>
+        </div>
+
+        <!-- Live Achievement Toast inside Exam -->
+        <div id="achievementBanner" class="achievement-banner hidden"></div>
+
+        <!-- Main Flashcard -->
+        <article id="flashcardCard" class="flashcard glass-card">
+          <div class="flashcard-meta">
+            <span class="q-badge" id="cardQuestionBadge">Question 1</span>
+            <span class="q-status-badge" id="cardStatusBadge">Select an option</span>
+          </div>
+
+          <h2 id="cardQuestionText" class="card-question-text">Loading question...</h2>
+
+          <!-- 4 Large Clickable Options -->
+          <div id="cardOptionsGrid" class="options-grid"></div>
+
+          <!-- Instant Feedback + Explanation + Important Points -->
+          <div id="cardFeedbackPanel" class="feedback-panel hidden">
+            <div id="feedbackVerdict" class="feedback-verdict"></div>
+
+            <div class="feedback-box explanation-box" id="feedbackExplanationBox">
+              <div class="feedback-box-title">💡 Explanation</div>
+              <div id="feedbackExplanationText" class="feedback-box-body"></div>
+            </div>
+
+            <div class="feedback-box points-box" id="feedbackPointsBox">
+              <div class="feedback-box-title">📌 Important Points to Remember</div>
+              <div id="feedbackPointsText" class="feedback-box-body"></div>
+            </div>
+          </div>
+
+          <!-- Navigation Footer -->
+          <div class="flashcard-footer">
+            <button type="button" class="btn btn-outline" id="prevQuestionBtn">← Previous</button>
+            <div class="footer-right-actions">
+              <button type="button" class="btn btn-primary" id="nextQuestionBtn">Next Question →</button>
+              <button type="button" class="btn btn-success hidden" id="finishExamBtn">Finish &amp; Submit Exam 🏁</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 4: RESULTS & ANSWER REVIEW
+         ==================================================================== -->
+    <section id="resultsView" class="results-view hidden">
+      <div class="container">
+        <div class="results-hero glass-card">
+          <div class="results-badge-circle" id="resultsBadgeEmoji">🏆</div>
+          <div class="results-badge-label" id="resultsBadgeText">Exam Topper</div>
+          <h1 id="resultsTitle">Exam Completed!</h1>
+          <p id="resultsSubtitle" class="results-sub">Great effort! Review your answers and lock in key concepts.</p>
+
+          <div id="saveStatusBanner" class="save-status-banner">
+            <span id="saveStatusText">Saving your verified attempt to Google Sheets...</span>
+            <button type="button" class="btn btn-sm btn-warning hidden" id="retrySaveBtn">Retry Save</button>
+          </div>
+
+          <div id="earnedBadgesRow" class="earned-badges-row"></div>
+        </div>
+
+        <div class="results-metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">Total Score</div>
+            <div class="metric-val" id="resScore">0 / 0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Accuracy</div>
+            <div class="metric-val accent-green" id="resAccuracy">0%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Correct</div>
+            <div class="metric-val accent-green" id="resCorrect">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Incorrect</div>
+            <div class="metric-val accent-red" id="resIncorrect">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Unanswered</div>
+            <div class="metric-val accent-amber" id="resUnanswered">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Time Taken</div>
+            <div class="metric-val mono" id="resTimeTaken">00:00</div>
+          </div>
+        </div>
+
+        <div class="results-actions">
+          <button type="button" class="btn btn-primary" id="toggleReviewBtn">📖 Review Answers</button>
+          <button type="button" class="btn btn-accent" id="retakeExamBtn">🔁 Retake Exam</button>
+          <button type="button" class="btn btn-outline" id="resultsPerfBtn">📊 My Performance</button>
+          <button type="button" class="btn btn-ghost" id="resultsDashBtn">🏠 Dashboard</button>
+        </div>
+
+        <!-- Detailed Review Section -->
+        <div id="reviewSection" class="review-section hidden">
+          <div class="section-head">
+            <h2>📝 Detailed Answer Review</h2>
+            <div class="review-filters" id="reviewFilters">
+              <button type="button" class="filter-pill active" data-filter="all">All</button>
+              <button type="button" class="filter-pill" data-filter="correct">Correct</button>
+              <button type="button" class="filter-pill" data-filter="incorrect">Incorrect</button>
+              <button type="button" class="filter-pill" data-filter="unanswered">Unanswered</button>
+            </div>
+          </div>
+          <div id="reviewList" class="review-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 5: STUDENT-SPECIFIC PERFORMANCE ANALYTICS
+         ==================================================================== -->
+    <section id="performanceView" class="performance-view hidden">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h1>📊 Student Performance Analytics</h1>
+            <p>Personalized progress, weak topics &amp; improvement history for <strong id="perfStudentName">Student</strong></p>
+          </div>
+          <div class="perf-header-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="refreshPerfBtn">🔄 Refresh</button>
+            <button type="button" class="btn btn-primary btn-sm" id="perfBackDashBtn">← Back to Dashboard</button>
+          </div>
+        </div>
+
+        <!-- Summary KPIs -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon purple">📝</div>
+            <div>
+              <div class="stat-label">Total Exams</div>
+              <div class="stat-value" id="perfTotalExams">0</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">🏆</div>
+            <div>
+              <div class="stat-label">Best Score</div>
+              <div class="stat-value" id="perfBestScore">0%</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue">⚖️</div>
+            <div>
+              <div class="stat-label">Average Score</div>
+              <div class="stat-value" id="perfAvgScore">0%</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon amber">🎯</div>
+            <div>
+              <div class="stat-label">Overall Accuracy</div>
+              <div class="stat-value" id="perfOverallAcc">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Improvement Over Time Chart -->
+        <div class="glass-card mt-lg">
+          <div class="section-head">
+            <div>
+              <h2>📈 Improvement Over Time</h2>
+              <p>Score percentage trajectory across your chronological exam attempts.</p>
+            </div>
+          </div>
+          <div id="trendChartContainer" class="chart-container"></div>
+        </div>
+
+        <!-- Subject Breakdown & Weak Topics -->
+        <div class="analytics-two-col mt-lg">
+          <div class="glass-card">
+            <div class="section-head">
+              <div>
+                <h2>🧭 Subject-Wise Accuracy</h2>
+                <p>Accuracy across all 9 competitive subjects.</p>
+              </div>
+            </div>
+            <div id="subjectPerformanceList" class="subject-perf-list"></div>
+          </div>
+
+          <div class="glass-card">
+            <div class="section-head">
+              <div>
+                <h2>🎯 Weak Topics to Focus</h2>
+                <p>Topics below 70% accuracy — click Practice to improve!</p>
+              </div>
+            </div>
+            <div id="weakTopicsList" class="weak-topics-list"></div>
+          </div>
+        </div>
+
+        <!-- Exam History Table -->
+        <div class="glass-card mt-lg">
+          <div class="section-head">
+            <div>
+              <h2>📜 Exam History</h2>
+              <p>Inspect any past attempt to review questions and explanations.</p>
+            </div>
+          </div>
+          <div id="examHistoryContainer" class="history-table-wrap"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal for Reviewing Past Attempts from Performance Page -->
+  <div id="pastReviewModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pastReviewTitle">
+    <div class="modal-backdrop" id="pastReviewBackdrop"></div>
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="pastReviewTitle">Attempt Review</h2>
+          <p id="pastReviewSubtitle" class="hint-text"></p>
+        </div>
+        <button type="button" class="icon-btn" id="closePastReviewBtn" aria-label="Close modal">✕</button>
+      </div>
+      <div id="pastReviewBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
