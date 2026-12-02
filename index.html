@@ -1,15 +1,20 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Civil Katta Exam Arena — MPSC &amp; Civil Engineering Practice</title>
-  <meta name="description" content="Gamified flashcard MCQ platform for Civil Katta students preparing for MPSC, MJP, PWD, WRD, and PMC exams." />
+  <meta name="description"
+    content="Gamified flashcard MCQ platform for Civil Katta students preparing for MPSC, MJP, PWD, WRD, and PMC exams." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
   <!-- Confetti Overlay Canvas -->
   <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
@@ -42,21 +47,38 @@
         <button type="button" class="nav-pill active" data-nav="dashboard" id="navDashboardBtn">
           <span>🎯</span> Arena
         </button>
+        <button type="button" class="nav-pill" data-nav="challenges" id="navChallengesBtn">
+          <span>🔥</span> Challenges <span class="nav-badge hidden" id="navChallengeCount">0</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav="leaderboard" id="navLeaderboardBtn">
+          <span>🏆</span> Leaderboard
+        </button>
         <button type="button" class="nav-pill" data-nav="performance" id="navPerformanceBtn">
           <span>📊</span> Performance
+        </button>
+        <button type="button" class="nav-pill nav-pill-admin hidden" data-nav="admin" id="navAdminBtn">
+          <span>🛡️</span> Admin
         </button>
       </nav>
 
       <div class="header-actions">
+        <div class="lang-switch" id="headerLangSwitch" role="group" aria-label="Question language mode">
+          <button type="button" class="lang-btn active" data-lang="BOTH" title="Show English & Marathi">EN+म</button>
+          <button type="button" class="lang-btn" data-lang="EN" title="English only">EN</button>
+          <button type="button" class="lang-btn" data-lang="MR" title="Marathi only">मराठी</button>
+        </div>
+
         <div class="xp-pill" title="Your Arena Level and XP">
           <span class="xp-level" id="headerLevelBadge">Lv. 1</span>
           <span class="xp-amount" id="headerXpBadge">0 XP</span>
         </div>
 
-        <button type="button" class="icon-btn" id="soundToggleBtn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+        <button type="button" class="icon-btn" id="soundToggleBtn" title="Toggle Sound Effects"
+          aria-label="Toggle Sound Effects">
           🔊
         </button>
-        <button type="button" class="icon-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme" aria-label="Toggle Light or Dark Theme">
+        <button type="button" class="icon-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme"
+          aria-label="Toggle Light or Dark Theme">
           ☀️
         </button>
 
@@ -81,7 +103,8 @@
           <div class="hero-pill">🏛️ CIVIL KATTA COMPETITIVE PORTAL</div>
           <h1 class="auth-hero-title" id="authHeroTitle">Civil Katta Exam Arena</h1>
           <p class="auth-hero-desc">
-            Master <strong>MPSC, MJP, PWD, WRD &amp; PMC</strong> examinations with interactive bilingual (English &amp; मराठी) flashcard MCQs, instant explanations, streaks, and deep topic-level analytics.
+            Master <strong>MPSC, MJP, PWD, WRD &amp; PMC</strong> examinations with interactive bilingual (English &amp;
+            मराठी) flashcard MCQs, instant explanations, streaks, and deep topic-level analytics.
           </p>
 
           <div class="hero-features">
@@ -116,7 +139,8 @@
         <!-- Right Auth Card -->
         <div class="auth-card glass-card">
           <div id="apiConfigWarning" class="alert alert-warning hidden">
-            <strong>Setup Required:</strong> Set your Google Apps Script Web App URL in <code>config.js</code> (<code>API_URL</code>) before registering or signing in.
+            <strong>Setup Required:</strong> Set your Google Apps Script Web App URL in <code>config.js</code>
+            (<code>API_URL</code>) before registering or signing in.
           </div>
 
           <div class="auth-tabs" role="tablist">
@@ -129,14 +153,17 @@
           <form id="loginForm" class="auth-form">
             <div class="form-group">
               <label for="loginIdentifier">Registered Name or Email Address</label>
-              <input type="text" id="loginIdentifier" placeholder="e.g. Aarav Patil or aarav@example.com" autocomplete="username" required />
+              <input type="text" id="loginIdentifier" placeholder="e.g. Aarav Patil or aarav@example.com"
+                autocomplete="username" required />
             </div>
 
             <div class="form-group">
               <label for="loginPassword">Password</label>
               <div class="password-wrap">
-                <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required />
-                <button type="button" class="pw-toggle" data-target="loginPassword" aria-label="Show password">👁️</button>
+                <input type="password" id="loginPassword" placeholder="Enter your password"
+                  autocomplete="current-password" required />
+                <button type="button" class="pw-toggle" data-target="loginPassword"
+                  aria-label="Show password">👁️</button>
               </div>
             </div>
 
@@ -156,7 +183,8 @@
             <form id="registerDetailsForm">
               <div class="form-group">
                 <label for="regName">Full Name</label>
-                <input type="text" id="regName" placeholder="Enter your full name" autocomplete="name" minlength="2" maxlength="80" required />
+                <input type="text" id="regName" placeholder="Enter your full name" autocomplete="name" minlength="2"
+                  maxlength="80" required />
               </div>
 
               <div class="form-group">
@@ -167,20 +195,25 @@
               <div class="form-group">
                 <label for="regPassword">Password</label>
                 <div class="password-wrap">
-                  <input type="password" id="regPassword" placeholder="Minimum 6 characters" autocomplete="new-password" minlength="6" required />
-                  <button type="button" class="pw-toggle" data-target="regPassword" aria-label="Show password">👁️</button>
+                  <input type="password" id="regPassword" placeholder="Minimum 6 characters" autocomplete="new-password"
+                    minlength="6" required />
+                  <button type="button" class="pw-toggle" data-target="regPassword"
+                    aria-label="Show password">👁️</button>
                 </div>
                 <div class="pw-strength" id="regPwStrength">
                   <div class="pw-strength-bar" id="regPwStrengthBar"></div>
                 </div>
-                <small class="hint-text" id="regPwStrengthLabel">Use 6+ characters with numbers or symbols for stronger security.</small>
+                <small class="hint-text" id="regPwStrengthLabel">Use 6+ characters with numbers or symbols for stronger
+                  security.</small>
               </div>
 
               <div class="form-group">
                 <label for="regConfirmPassword">Confirm Password</label>
                 <div class="password-wrap">
-                  <input type="password" id="regConfirmPassword" placeholder="Re-enter password" autocomplete="new-password" minlength="6" required />
-                  <button type="button" class="pw-toggle" data-target="regConfirmPassword" aria-label="Show password">👁️</button>
+                  <input type="password" id="regConfirmPassword" placeholder="Re-enter password"
+                    autocomplete="new-password" minlength="6" required />
+                  <button type="button" class="pw-toggle" data-target="regConfirmPassword"
+                    aria-label="Show password">👁️</button>
                 </div>
               </div>
 
@@ -198,7 +231,8 @@
 
               <div class="form-group">
                 <label for="regOtpInput">6-Digit OTP Code</label>
-                <input type="text" id="regOtpInput" class="otp-input" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="000000" required />
+                <input type="text" id="regOtpInput" class="otp-input" inputmode="numeric" pattern="\d{6}" maxlength="6"
+                  placeholder="000000" required />
                 <div class="form-row-between">
                   <small class="hint-text">Expires in: <strong id="regOtpCountdown" class="mono">10:00</strong></small>
                   <button type="button" class="link-btn" id="resendRegOtpBtn" disabled>Resend OTP</button>
@@ -206,7 +240,8 @@
               </div>
 
               <button type="submit" class="btn btn-success btn-block">Verify OTP &amp; Activate Account ✓</button>
-              <button type="button" class="btn btn-ghost btn-block" id="backToRegDetailsBtn">← Edit Registration Details</button>
+              <button type="button" class="btn btn-ghost btn-block" id="backToRegDetailsBtn">← Edit Registration
+                Details</button>
             </form>
           </div>
 
@@ -232,22 +267,27 @@
 
               <div class="form-group">
                 <label for="resetOtpInput">6-Digit OTP Code</label>
-                <input type="text" id="resetOtpInput" class="otp-input" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="000000" required />
+                <input type="text" id="resetOtpInput" class="otp-input" inputmode="numeric" pattern="\d{6}"
+                  maxlength="6" placeholder="000000" required />
               </div>
 
               <div class="form-group">
                 <label for="resetNewPassword">New Password</label>
                 <div class="password-wrap">
-                  <input type="password" id="resetNewPassword" placeholder="Minimum 6 characters" minlength="6" required />
-                  <button type="button" class="pw-toggle" data-target="resetNewPassword" aria-label="Show password">👁️</button>
+                  <input type="password" id="resetNewPassword" placeholder="Minimum 6 characters" minlength="6"
+                    required />
+                  <button type="button" class="pw-toggle" data-target="resetNewPassword"
+                    aria-label="Show password">👁️</button>
                 </div>
               </div>
 
               <div class="form-group">
                 <label for="resetConfirmPassword">Confirm New Password</label>
                 <div class="password-wrap">
-                  <input type="password" id="resetConfirmPassword" placeholder="Re-enter new password" minlength="6" required />
-                  <button type="button" class="pw-toggle" data-target="resetConfirmPassword" aria-label="Show password">👁️</button>
+                  <input type="password" id="resetConfirmPassword" placeholder="Re-enter new password" minlength="6"
+                    required />
+                  <button type="button" class="pw-toggle" data-target="resetConfirmPassword"
+                    aria-label="Show password">👁️</button>
                 </div>
               </div>
 
@@ -269,7 +309,8 @@
           <div class="welcome-left">
             <div class="welcome-badge">🏆 READY FOR BATTLE</div>
             <h1>Welcome back, <span id="dashStudentName" class="gradient-text">Aspirant</span>!</h1>
-            <p class="welcome-sub">Sharpen your MPSC, MJP, PWD, WRD &amp; PMC preparation with active-recall flashcard challenges.</p>
+            <p class="welcome-sub">Sharpen your MPSC, MJP, PWD, WRD &amp; PMC preparation with active-recall flashcard
+              challenges.</p>
 
             <div class="level-progress-wrap">
               <div class="level-progress-labels">
@@ -286,10 +327,25 @@
             <button type="button" class="btn btn-accent btn-lg" id="quickMixedQuizBtn">
               ⚡ Launch Mixed Arena Quiz
             </button>
+            <button type="button" class="btn btn-primary" id="dashOpenChallengesBtn">
+              🔥 View Target Challenges
+            </button>
             <button type="button" class="btn btn-outline" id="dashViewPerfBtn">
               📊 My Analytics &amp; Weak Topics
             </button>
           </div>
+        </div>
+
+        <!-- Active Target Challenges Spotlight -->
+        <div id="dashboardChallengesWrap" class="glass-card mt-lg hidden">
+          <div class="section-head">
+            <div>
+              <h2>🔥 Live Target Challenges</h2>
+              <p>Compete in official timed/scored challenges for Bonus XP and Leaderboard ranks.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="dashViewAllChallengesBtn">All Challenges →</button>
+          </div>
+          <div id="dashActiveChallengesGrid" class="challenges-grid"></div>
         </div>
 
         <!-- KPI Stats Grid -->
@@ -345,21 +401,48 @@
             <div class="form-group">
               <label for="examModeSelect">Exam Mode</label>
               <select id="examModeSelect">
-                <option value="subject">Subject / Topic Wise</option>
+                <option value="subject">Custom Subjects &amp; Topics (Multi-Select)</option>
                 <option value="mixed">Mixed Examination (All 9 Subjects)</option>
               </select>
             </div>
 
             <div class="form-group" id="subjectSelectGroup">
-              <label for="examSubjectSelect">Subject</label>
-              <select id="examSubjectSelect"></select>
+              <div class="multi-label-row">
+                <label>Subjects (Select 1 or more)</label>
+                <span class="multi-quick-links">
+                  <button type="button" class="link-btn" id="examSubjAllBtn">All</button>
+                  <button type="button" class="link-btn" id="examSubjClearBtn">Clear</button>
+                </span>
+              </div>
+              <div id="examSubjectsBox" class="multi-check-box"></div>
             </div>
 
             <div class="form-group" id="subtopicSelectGroup">
-              <label for="examSubtopicSelect">Subtopic</label>
-              <select id="examSubtopicSelect">
-                <option value="ALL">All Subtopics</option>
+              <div class="multi-label-row">
+                <label>Subtopics (Blank = All)</label>
+                <span class="multi-quick-links">
+                  <button type="button" class="link-btn" id="examSubtopicAllBtn">All</button>
+                  <button type="button" class="link-btn" id="examSubtopicClearBtn">Clear</button>
+                </span>
+              </div>
+              <div id="examSubtopicsBox" class="multi-check-box"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="examDateSelect">Question Date (Specific)</label>
+              <select id="examDateSelect">
+                <option value="ALL">All Dates</option>
               </select>
+            </div>
+
+            <div class="form-group">
+              <label for="examDateFrom">From Date (Optional Range)</label>
+              <input type="date" id="examDateFrom" />
+            </div>
+
+            <div class="form-group">
+              <label for="examDateTo">To Date (Optional Range)</label>
+              <input type="date" id="examDateTo" />
             </div>
 
             <div class="form-group">
@@ -374,7 +457,8 @@
             </div>
           </div>
 
-          <div class="config-footer">
+          <div class="config-footer" style="gap: 10px;">
+            <button type="button" class="btn btn-ghost btn-sm" id="clearExamDatesBtn">Reset Date Filter</button>
             <button type="button" class="btn btn-primary btn-lg" id="startConfiguredExamBtn">
               Start Flashcard Exam 🚀
             </button>
@@ -414,11 +498,18 @@
         <div class="exam-hud glass-card">
           <div class="hud-top">
             <div class="hud-tags">
+              <span class="tag tag-challenge hidden" id="examHudChallengeBadge">🔥 Target Challenge</span>
               <span class="tag tag-subject" id="examHudSubject">Subject</span>
               <span class="tag tag-subtopic" id="examHudSubtopic">Subtopic</span>
             </div>
 
             <div class="hud-metrics">
+              <div class="lang-switch lang-switch-sm" id="examLangSwitch" role="group"
+                aria-label="Exam question language">
+                <button type="button" class="lang-btn active" data-lang="BOTH">EN+म</button>
+                <button type="button" class="lang-btn" data-lang="EN">EN</button>
+                <button type="button" class="lang-btn" data-lang="MR">मराठी</button>
+              </div>
               <div class="hud-pill" title="Current Score">
                 <span>🎯</span>
                 <strong id="examHudScore" class="mono">0</strong>
@@ -486,7 +577,8 @@
             <button type="button" class="btn btn-outline" id="prevQuestionBtn">← Previous</button>
             <div class="footer-right-actions">
               <button type="button" class="btn btn-primary" id="nextQuestionBtn">Next Question →</button>
-              <button type="button" class="btn btn-success hidden" id="finishExamBtn">Finish &amp; Submit Exam 🏁</button>
+              <button type="button" class="btn btn-success hidden" id="finishExamBtn">Finish &amp; Submit Exam
+                🏁</button>
             </div>
           </div>
         </article>
@@ -510,6 +602,7 @@
           </div>
 
           <div id="earnedBadgesRow" class="earned-badges-row"></div>
+          <div id="resChallengeRankBox" class="challenge-rank-box hidden"></div>
         </div>
 
         <div class="results-metrics-grid">
@@ -542,6 +635,8 @@
         <div class="results-actions">
           <button type="button" class="btn btn-primary" id="toggleReviewBtn">📖 Review Answers</button>
           <button type="button" class="btn btn-accent" id="retakeExamBtn">🔁 Retake Exam</button>
+          <button type="button" class="btn btn-outline hidden" id="resultsLeaderboardBtn">🏆 Challenge
+            Leaderboard</button>
           <button type="button" class="btn btn-outline" id="resultsPerfBtn">📊 My Performance</button>
           <button type="button" class="btn btn-ghost" id="resultsDashBtn">🏠 Dashboard</button>
         </div>
@@ -570,7 +665,8 @@
         <div class="section-head">
           <div>
             <h1>📊 Student Performance Analytics</h1>
-            <p>Personalized progress, weak topics &amp; improvement history for <strong id="perfStudentName">Student</strong></p>
+            <p>Personalized progress, weak topics &amp; improvement history for <strong
+                id="perfStudentName">Student</strong></p>
           </div>
           <div class="perf-header-actions">
             <button type="button" class="btn btn-outline btn-sm" id="refreshPerfBtn">🔄 Refresh</button>
@@ -656,6 +752,451 @@
         </div>
       </div>
     </section>
+
+    <!-- ====================================================================
+         VIEW 6: TARGET CHALLENGES HUB
+         ==================================================================== -->
+    <section id="challengesView" class="challenges-view hidden">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h1>🔥 Target Challenge Arena</h1>
+            <p>Admin-curated live challenges with verified server grading, Bonus XP, and competitive rankings.</p>
+          </div>
+          <div class="perf-header-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="refreshChallengesBtn">🔄 Refresh</button>
+            <button type="button" class="btn btn-primary btn-sm" id="challengesToLeaderboardBtn">🏆 View
+              Leaderboards</button>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-head">
+            <div>
+              <h2>⚡ Active Challenges</h2>
+              <p>Open right now — enter to lock in your official leaderboard attempt.</p>
+            </div>
+          </div>
+          <div id="activeChallengesGrid" class="challenges-grid"></div>
+        </div>
+
+        <div class="glass-card mt-lg">
+          <div class="section-head">
+            <div>
+              <h2>🕒 Upcoming Challenges</h2>
+              <p>Scheduled challenges opening soon.</p>
+            </div>
+          </div>
+          <div id="upcomingChallengesGrid" class="challenges-grid"></div>
+        </div>
+
+        <div class="glass-card mt-lg">
+          <div class="section-head">
+            <div>
+              <h2>🏁 Completed Challenges</h2>
+              <p>Past challenges and final standings.</p>
+            </div>
+          </div>
+          <div id="completedChallengesGrid" class="challenges-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 7: COMPETITIVE LEADERBOARDS
+         ==================================================================== -->
+    <section id="leaderboardView" class="leaderboard-view hidden">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h1>🏆 Competitive Leaderboards</h1>
+            <p>Rankings verified server-side by Google Apps Script (sorted by Score, Accuracy &amp; Speed).</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="refreshLeaderboardBtn">🔄 Refresh Rankings</button>
+        </div>
+
+        <div class="glass-card">
+          <div class="leaderboard-toolbar">
+            <div class="lb-tabs" role="tablist">
+              <button type="button" class="filter-pill active" id="lbTabGlobal" data-lb-type="global">🌍 Global Arena
+                XP</button>
+              <button type="button" class="filter-pill" id="lbTabChallenge" data-lb-type="challenge">🔥 Challenge
+                Rankings</button>
+            </div>
+
+            <div class="form-group lb-challenge-picker hidden" id="lbChallengePickerWrap">
+              <label for="leaderboardChallengeSelect" class="sr-only">Select Challenge</label>
+              <select id="leaderboardChallengeSelect"></select>
+            </div>
+
+            <div class="lb-daily-controls hidden" id="lbDailyScopeWrap">
+              <button type="button" class="filter-pill active" id="lbScopeOverall" data-lb-scope="overall">🏆 Overall
+                Cumulative</button>
+              <button type="button" class="filter-pill" id="lbScopeDaily" data-lb-scope="daily">📅 Daily
+                Ranking</button>
+              <select id="leaderboardDaySelect" class="compact-select hidden"
+                aria-label="Select challenge day"></select>
+            </div>
+          </div>
+
+          <div id="lbChallengeMetaBanner" class="challenge-meta-banner hidden"></div>
+          <div id="myRankBanner" class="my-rank-banner hidden"></div>
+          <div id="leaderboardPodium" class="leaderboard-podium"></div>
+          <div id="leaderboardTableWrap" class="history-table-wrap mt-lg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 8: SECURE ADMINISTRATOR CONSOLE
+         ==================================================================== -->
+    <section id="adminView" class="admin-view hidden">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h1>🛡️ Administrator Control Center</h1>
+            <p>Create, edit, activate, complete, and archive Target Challenges, add bilingual questions, and manage
+              student accounts — live without GitHub redeployment.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="refreshAdminBtn">🔄 Refresh Console</button>
+        </div>
+
+        <!-- Admin KPI Strip -->
+        <div class="stats-grid" id="adminKpiGrid">
+          <div class="stat-card">
+            <div class="stat-icon amber">🔥</div>
+            <div>
+              <div class="stat-label">Total Challenges</div>
+              <div class="stat-value" id="adminStatChallenges">0</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">⚡</div>
+            <div>
+              <div class="stat-label">Active Challenges</div>
+              <div class="stat-value" id="adminStatActiveChallenges">0</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue">📚</div>
+            <div>
+              <div class="stat-label">Questions (Bilingual)</div>
+              <div class="stat-value" id="adminStatQuestions">0</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple">👥</div>
+            <div>
+              <div class="stat-label">Registered Students</div>
+              <div class="stat-value" id="adminStatStudents">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Sub-Tabs -->
+        <div class="admin-subtabs mt-lg">
+          <button type="button" class="filter-pill active" data-admin-tab="challenges">🎯 Target Challenges</button>
+          <button type="button" class="filter-pill" data-admin-tab="questions">🌐 Bilingual Question Bank</button>
+          <button type="button" class="filter-pill" data-admin-tab="students">👥 Students &amp; Roles</button>
+        </div>
+
+        <!-- ADMIN TAB 1: TARGET CHALLENGES -->
+        <div id="adminTabChallenges" class="admin-tab-panel mt-lg">
+          <div class="glass-card">
+            <div class="section-head">
+              <div>
+                <h2 id="adminChallengeFormTitle">➕ Create New Target Challenge</h2>
+                <p>Changes save straight to Google Sheets and appear immediately for all students.</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="matching-pill" id="adminChMatchingBadge">0 matching questions</span>
+                <button type="button" class="btn btn-ghost btn-sm hidden" id="adminCancelEditChallengeBtn">Cancel
+                  Edit</button>
+              </div>
+            </div>
+
+            <form id="adminChallengeForm" class="admin-form-grid">
+              <input type="hidden" id="adminChallengeId" value="" />
+
+              <div class="form-group">
+                <label for="adminChTitle">Challenge Title *</label>
+                <input type="text" id="adminChTitle" placeholder="e.g. MPSC Group C Mega Civil Sprint #1" minlength="3"
+                  maxlength="100" required />
+              </div>
+
+              <div class="form-group">
+                <label for="adminChStatus">Lifecycle Status</label>
+                <select id="adminChStatus">
+                  <option value="Draft">Draft (Hidden from students)</option>
+                  <option value="Active">Active (Live for students)</option>
+                  <option value="Completed">Completed (Closed, results on leaderboard)</option>
+                  <option value="Archived">Archived (Hidden from students)</option>
+                </select>
+              </div>
+
+              <div class="form-group admin-col-span-2">
+                <label for="adminChDescription">Challenge Instructions / Description</label>
+                <input type="text" id="adminChDescription"
+                  placeholder="e.g. Covers Strength of Materials &amp; IS 456:2000. 15 mins timed battle!" />
+              </div>
+
+              <div class="form-group">
+                <label for="adminChType">Challenge Type</label>
+                <select id="adminChType">
+                  <option value="Standard">Standard (Single Challenge / Date Window)</option>
+                  <option value="Daily">Daily Multi-Day Target (Day 1, Day 2, ... Daily + Overall Ranks)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="adminChTargetExamDate">Final Target Exam Date (Countdown Badge, Optional)</label>
+                <input type="date" id="adminChTargetExamDate" />
+              </div>
+
+              <div class="form-group">
+                <label for="adminChMode">Question Pool Mode</label>
+                <select id="adminChMode">
+                  <option value="subject">Selected Subjects / Topics (Multi-Select)</option>
+                  <option value="mixed">Mixed (All 9 Subjects)</option>
+                </select>
+              </div>
+
+              <div class="form-group" id="adminChSubjectWrap">
+                <div class="multi-label-row">
+                  <label>Subjects (Select 1 or more)</label>
+                  <span class="multi-quick-links">
+                    <button type="button" class="link-btn" id="adminChSubjAllBtn">All</button>
+                    <button type="button" class="link-btn" id="adminChSubjClearBtn">Clear</button>
+                  </span>
+                </div>
+                <div id="adminChSubjectsBox" class="multi-check-box"></div>
+              </div>
+
+                <div class="form-group admin-col-span-2" id="adminChSubtopicWrap">
+                  <div class="multi-label-row">
+                    <label>Subtopics (Leave empty for All Subtopics of selected subjects)</label>
+                    <span class="multi-quick-links">
+                      <button type="button" class="link-btn" id="adminChSubtopicAllBtn">All</button>
+                      <button type="button" class="link-btn" id="adminChSubtopicClearBtn">Clear</button>
+                    </span>
+                  </div>
+                  <div id="adminChSubtopicsBox" class="multi-check-box multi-check-box-wide"></div>
+                </div>
+
+                  <div class="form-group" id="adminChQDateWrap">
+                    <label for="adminChQuestionDate">Question Date Filter (Specific)</label>
+                    <select id="adminChQuestionDate">
+                      <option value="ALL">All Dates</option>
+                    </select>
+                  </div>
+
+                    <div class="form-group" id="adminChDateFromWrap">
+                      <label for="adminChDateFrom">Questions From Date (Optional)</label>
+                      <input type="date" id="adminChDateFrom" />
+                    </div>
+
+                      <div class="form-group" id="adminChDateToWrap">
+                        <label for="adminChDateTo">Questions To Date (Optional)</label>
+                        <input type="date" id="adminChDateTo" />
+                      </div>
+
+                      <div id="adminDailyInfoBanner" class="alert alert-warning admin-col-span-2 hidden">
+                        <strong>Daily Multi-Day Mode:</strong> Every calendar day from Start Date to End Date creates a
+                        new daily test (Day 1, Day 2, ...). It fetches questions uploaded for that day's Date first, or
+                        falls back to your selected Subjects/Topics pool without repeating earlier days' questions. Past
+                        days automatically lock after midnight IST!
+                      </div>
+
+                      <div class="form-group">
+                        <label for="adminChCount">Questions Count (or Per Day)</label>
+                        <input type="text" id="adminChCount" value="20" placeholder="10, 20, 25, 50 or ALL" required />
+                      </div>
+
+                      <div class="form-group">
+                        <label for="adminChLanguage">Default Question Language</label>
+                        <select id="adminChLanguage">
+                          <option value="BOTH">Bilingual (English + मराठी)</option>
+                          <option value="EN">English Primary</option>
+                          <option value="MR">मराठी Primary</option>
+                        </select>
+                      </div>
+
+                      <div class="form-group">
+                        <label for="adminChTimeLimit">Time Limit (Minutes, 0 = Untimed)</label>
+                        <input type="number" id="adminChTimeLimit" min="0" max="300" value="15" />
+                      </div>
+
+                      <div class="form-group">
+                        <label for="adminChMaxAttempts">Max Attempts per Student (0 = Unlimited)</label>
+                        <input type="number" id="adminChMaxAttempts" min="0" max="50" value="1" />
+                      </div>
+
+                      <div class="form-group">
+                        <label for="adminChBonusXp">Bonus XP Pool (scaled by accuracy)</label>
+                        <input type="number" id="adminChBonusXp" min="0" max="5000" value="150" />
+                      </div>
+
+                      <div class="form-group">
+                        <label for="adminChStartAt">Start Date/Time (Optional, IST)</label>
+                        <input type="datetime-local" id="adminChStartAt" />
+                      </div>
+
+                      <div class="form-group">
+                        <label for="adminChEndAt">End Date/Time (Optional, IST)</label>
+                        <input type="datetime-local" id="adminChEndAt" />
+                      </div>
+
+                      <div class="admin-form-actions admin-col-span-2">
+                        <button type="submit" class="btn btn-primary btn-lg" id="adminSaveChallengeBtn">Save Target
+                          Challenge 🚀</button>
+                      </div>
+            </form>
+          </div>
+
+          <div class="glass-card mt-lg">
+            <div class="section-head">
+              <div>
+                <h2>📋 All Target Challenges</h2>
+                <p>Manage lifecycle state, edit rules, clone, clear test attempts, or delete.</p>
+              </div>
+              <select id="adminChallengeFilterSelect" class="compact-select">
+                <option value="ALL">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Draft">Draft</option>
+                <option value="Completed">Completed</option>
+                <option value="Archived">Archived</option>
+              </select>
+            </div>
+            <div id="adminChallengesTableWrap" class="history-table-wrap"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN TAB 2: ADD BILINGUAL QUESTION -->
+        <div id="adminTabQuestions" class="admin-tab-panel hidden mt-lg">
+          <div class="glass-card">
+            <div class="section-head">
+              <div>
+                <h2>🌐 Add Bilingual Question (EN + मराठी)</h2>
+                <p>Appends directly to the <code>Questions</code> worksheet with English and Marathi columns.</p>
+              </div>
+            </div>
+
+            <form id="adminAddQuestionForm" class="admin-form-grid">
+              <div class="form-group">
+                <label for="adminQSubject">Subject *</label>
+                <select id="adminQSubject"></select>
+              </div>
+              <div class="form-group">
+                <label for="adminQSubtopic">Subtopic *</label>
+                <input type="text" id="adminQSubtopic" placeholder="e.g. Panchayati Raj or RCC Design" required />
+              </div>
+
+              <div class="form-group">
+                <label for="adminQTextEn">Question (English / Primary) *</label>
+                <textarea id="adminQTextEn" rows="3" placeholder="Enter English question text..." required></textarea>
+              </div>
+              <div class="form-group">
+                <label for="adminQTextMr">प्रश्न (मराठी - Optional)</label>
+                <textarea id="adminQTextMr" rows="3" placeholder="मराठी प्रश्न येथे लिहा (ऐच्छिक)..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="adminQOptAEn">Option A (Primary) *</label>
+                <input type="text" id="adminQOptAEn" required />
+              </div>
+              <div class="form-group">
+                <label for="adminQOptAMr">पर्याय A (मराठी)</label>
+                <input type="text" id="adminQOptAMr" />
+              </div>
+
+              <div class="form-group">
+                <label for="adminQOptBEn">Option B (Primary) *</label>
+                <input type="text" id="adminQOptBEn" required />
+              </div>
+              <div class="form-group">
+                <label for="adminQOptBMr">पर्याय B (मराठी)</label>
+                <input type="text" id="adminQOptBMr" />
+              </div>
+
+              <div class="form-group">
+                <label for="adminQOptCEn">Option C (Primary) *</label>
+                <input type="text" id="adminQOptCEn" required />
+              </div>
+              <div class="form-group">
+                <label for="adminQOptCMr">पर्याय C (मराठी)</label>
+                <input type="text" id="adminQOptCMr" />
+              </div>
+
+              <div class="form-group">
+                <label for="adminQOptDEn">Option D (Primary) *</label>
+                <input type="text" id="adminQOptDEn" required />
+              </div>
+              <div class="form-group">
+                <label for="adminQOptDMr">पर्याय D (मराठी)</label>
+                <input type="text" id="adminQOptDMr" />
+              </div>
+
+              <div class="form-group admin-col-span-2">
+                <label for="adminQCorrect">Correct Answer *</label>
+                <select id="adminQCorrect" required>
+                  <option value="A">Option A</option>
+                  <option value="B">Option B</option>
+                  <option value="C">Option C</option>
+                  <option value="D">Option D</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="adminQExpEn">Explanation (English / Primary)</label>
+                <textarea id="adminQExpEn" rows="2" placeholder="Clear explanation..."></textarea>
+              </div>
+              <div class="form-group">
+                <label for="adminQExpMr">स्पष्टीकरण (मराठी - Optional)</label>
+                <textarea id="adminQExpMr" rows="2" placeholder="मराठी स्पष्टीकरण..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="adminQPointsEn">Important Points (separate with | )</label>
+                <textarea id="adminQPointsEn" rows="2" placeholder="Point 1 | Point 2 | Point 3"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="adminQPointsMr">महत्त्वाचे मुद्दे (मराठी, | ने वेगळे करा)</label>
+                <textarea id="adminQPointsMr" rows="2" placeholder="मुद्दा १ | मुद्दा २"></textarea>
+              </div>
+
+              <div class="admin-form-actions admin-col-span-2">
+                <button type="submit" class="btn btn-success btn-lg">Add Bilingual Question to Sheet ✓</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="glass-card mt-lg">
+            <div class="section-head">
+              <div>
+                <h2>📊 Question Bank Coverage</h2>
+                <p>Live distribution across all 9 subjects.</p>
+              </div>
+            </div>
+            <div id="adminQuestionCoverage" class="subject-perf-list"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN TAB 3: STUDENTS & ROLES -->
+        <div id="adminTabStudents" class="admin-tab-panel hidden mt-lg">
+          <div class="glass-card">
+            <div class="section-head">
+              <div>
+                <h2>👥 Student Accounts &amp; Role Management</h2>
+                <p>Promote/demote Admins or suspend/activate student accounts (passwords and OTPs remain hidden).</p>
+              </div>
+              <input type="text" id="adminStudentSearch" class="compact-input"
+                placeholder="Search by name, email or ID..." />
+            </div>
+            <div id="adminStudentsTableWrap" class="history-table-wrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Modal for Reviewing Past Attempts from Performance Page -->
@@ -673,7 +1214,24 @@
     </div>
   </div>
 
+  <!-- Modal for Multi-Day Challenge Schedule -->
+  <div id="dailyScheduleModal" class="modal hidden" role="dialog" aria-modal="true"
+    aria-labelledby="dailyScheduleTitle">
+    <div class="modal-backdrop" id="dailyScheduleBackdrop"></div>
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="dailyScheduleTitle">Daily Challenge Schedule</h2>
+          <p id="dailyScheduleSubtitle" class="hint-text"></p>
+        </div>
+        <button type="button" class="icon-btn" id="closeDailyScheduleBtn" aria-label="Close modal">✕</button>
+      </div>
+      <div id="dailyScheduleBody" class="modal-body"></div>
+    </div>
+  </div>
+
   <script src="config.js"></script>
   <script src="script.js"></script>
 </body>
+
 </html>

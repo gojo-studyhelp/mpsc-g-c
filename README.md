@@ -24,33 +24,24 @@ A production-ready, gamified flashcard examination platform for **MPSC, MJP, PWD
 ### 1. Prepare Google Spreadsheet (`mpsc g c`)
 1. Open your Google Spreadsheet: `https://docs.google.com/spreadsheets/d/15-BDmAGdIhBGBLExqq-OY-au6OoURSxX9vY5Ry_1_jY/edit`
 2. Make sure the spreadsheet contains (or let `Code.gs` auto-create) the worksheet named **`Questions`**.
-3. `Code.gs` will automatically create and format all required worksheets on first run:
-   - `Questions` (`Date | Subject | Subtopic | Question | Option A | Option B | Option C | Option D | Correct Answer | Explanation | Important Points`)
-   - `Students` (`Student ID | Name | Email | Password Hash | Salt | Registration Date | Email Verified | Account Status`)
+3. `Code.gs` will automatically create and upgrade all required worksheets without altering existing records:
+   - `Questions` (`Date | Subject | Subtopic | Question | Option A | Option B | Option C | Option D | Correct Answer | Explanation | Important Points | Question MR | Option A MR | Option B MR | Option C MR | Option D MR | Explanation MR | Important Points MR`)
+   - `Students` (`Student ID | Name | Email | Password Hash | Salt | Registration Date | Email Verified | Account Status | Role`)
    - `OTP Verification` (`Email | OTP Hash | Expiry | Verification Status`)
    - `Exam Attempts` (`Attempt ID | Student ID | Student Name | Date | Subject | Subtopic | Total Questions | Attempted | Correct | Incorrect | Unanswered | Score | Percentage | Time Taken`)
    - `Question Responses` (`Attempt ID | Student ID | Question ID | Selected Answer | Correct Answer | Is Correct`)
+   - `Target Challenges` (`Challenge ID | Title | Description | Mode | Subject | Subtopic | Question Count | Language | Time Limit Min | Max Attempts | Start At | End At | Bonus XP | Status | Created By | Created At | Updated At`)
+   - `Challenge Attempts` (`Challenge Attempt ID | Challenge ID | Attempt ID | Student ID | Student Name | Score | Total Questions | Percentage | Time Taken Seconds | Bonus XP Awarded | Submitted At`)
    - `_Sessions` (hidden internal worksheet storing hashed session tokens for server-side logout & revocation)
 
-### 2. Set Up Google Apps Script (`Code.gs`)
-1. In your Google Spreadsheet, click **Extensions → Apps Script**.
-2. Delete any placeholder code in `Code.gs` and paste the entire contents of `Code.gs` from this project.
-3. Click **Save** (`Ctrl+S`).
-4. Select `setupDatabase` in the function dropdown at the top and click **Run**.
-5. Grant permissions when prompted (**Review permissions → Choose your Google account → Advanced → Go to ... (unsafe) → Allow**) — this authorizes Sheets access and `MailApp` email delivery for OTPs.
-6. *(Optional)* If your `Questions` sheet is currently empty and you want sample Marathi & English questions for testing, select `seedSampleQuestions` in the dropdown and click **Run** once.
+### 2. Update Your Existing Google Apps Script Deployment (`Code.gs`)
+1. Open your Google Spreadsheet → **Extensions → Apps Script**.
+2. Replace `Code.gs` with the updated `Code.gs` and click **Save** (`Ctrl+S`).
+3. Run `setupDatabase` once to automatically add the new worksheets and trailing bilingual/`Role` columns without modifying existing rows.
+4. Promote your own verified account to Admin via **Civil Katta Admin → Promote Student to Admin (by Email)** in the spreadsheet menu (or run `promoteAdminByEmail('you@example.com')` in the Apps Script editor, or set `Role` = `Admin` in the `Students` sheet).
+5. To keep your existing Web App URL in `config.js` unchanged, click **Deploy → Manage deployments → Edit (pencil icon) → Version: New version → Deploy**.
 
-### 3. Deploy Apps Script as a Web App
-1. In the Apps Script editor, click **Deploy → New deployment**.
-2. Click the gear icon next to *Select type* and choose **Web app**.
-3. Configure:
-   - **Description:** `Civil Katta Exam Arena v1`
-   - **Execute as:** `Me`
-   - **Who has access:** `Anyone`
-4. Click **Deploy**, authorize if prompted, and copy the **Web app URL** (`https://script.google.com/macros/s/.../exec`).
-5. Verify the deployment by opening the Web App URL directly in a browser tab — it should return JSON with `"ok": true` and `"spreadsheetName": "mpsc g c"`.
-
-> **Note:** Whenever you edit `Code.gs` in the future, always use **Deploy → Manage deployments → Edit (pencil) → New version → Deploy** so the live Web App URL reflects your changes.
+> **Important:** Whenever you edit `Code.gs` in the future, always use **Deploy → Manage deployments → Edit → New version → Deploy** so your live Web App URL stays the same.
 
 ### 4. Configure `config.js`
 1. Open `config.js`.
@@ -78,3 +69,4 @@ A production-ready, gamified flashcard examination platform for **MPSC, MJP, PWD
 4. **Forgot Password:** Use *Forgot Password*, receive the reset OTP email, set a new password, and verify the old password no longer works.
 5. **Interactive Flashcard Exam:** Launch a subject or mixed quiz, verify immediate Correct/Incorrect feedback, Explanation, Important Points, XP/streak/confetti/sound effects, and confirm clicked answers cannot be changed or double-scored.
 6. **Result Storage & Data Isolation:** Finish an exam, confirm `✓ Saved & verified in Google Sheets`, verify `Exam Attempts` and `Question Responses` rows match your `Student ID`, and test with a second student account to confirm each student only sees their own history, analytics, and weak topics.
+7. **Admin Console & Target Challenges:** Log in with your `Role = Admin` account, open the **Admin** tab, create a Target Challenge, activate it, switch to a student account, test bilingual (`EN+म` / `EN` / `मराठी`) mode, complete the challenge with immediate server-verified feedback, and confirm rankings appear on the **Leaderboard** tab.
