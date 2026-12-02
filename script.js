@@ -1332,22 +1332,38 @@
                   renderCurrentFlashcard();
                 }
 
+                function isSecureExamMode(ex) {
+                  return Boolean(ex && ex.isChallenge && ex.feedbackMode === 'SECURE_EXAM');
+                }
+
+                function isSecureImmediateMode(ex) {
+                  return Boolean(ex && ex.isChallenge && ex.feedbackMode === 'SECURE_IMMEDIATE');
+                }
+
+                function formatFeedbackModeLabel(mode) {
+                  const clean = String(mode || 'SPEED').toUpperCase();
+                  if (clean === 'SECURE_IMMEDIATE') return '🛡️ Secure (~1s Check)';
+                  if (clean === 'SECURE_EXAM') return '🔒 Secure Exam (Submit to Reveal)';
+                  return '⚡ Speed (0ms Instant)';
+                }
+
                 function updateExamHud() {
                   const ex = state.exam;
                   const total = ex.questions.length;
                   const answeredCount = Object.keys(ex.locked).length;
                   const progressPct = Math.round(((ex.currentIndex + 1) / total) * 100);
+                  const secureExam = isSecureExamMode(ex);
 
-                  $('examHudScore').textContent = ex.score + '/' + total;
-                  $('examHudStreak').textContent = ex.streak + 'x';
-                  $('examHudXp').textContent = '+' + ex.xpEarned + ' XP';
+                  $('examHudScore').textContent = secureExam ? '🔒 Hidden' : (ex.score + '/' + total);
+                  $('examHudStreak').textContent = secureExam ? '🔒 Exam' : (ex.streak + 'x');
+                  $('examHudXp').textContent = secureExam ? 'On Submit' : ('+' + ex.xpEarned + ' XP');
                   $('examProgressLabel').textContent = 'Question ' + (ex.currentIndex + 1) + ' of ' + total;
                   $('examAnsweredCountLabel').textContent = answeredCount + ' of ' + total + ' answered';
                   $('examProgressBar').style.width = progressPct + '%';
 
                   const streakWrap = $('examHudStreak').closest('.streak-pill');
                   if (streakWrap) {
-                    streakWrap.classList.toggle('hot', ex.streak >= 3);
+                    streakWrap.classList.toggle('hot', !secureExam && ex.streak >= 3);
                   }
                 }
 
@@ -1355,6 +1371,7 @@
                   const ex = state.exam;
                   const palette = $('questionPalette');
                   palette.innerHTML = '';
+                  const secureExam = isSecureExamMode(ex);
 
                   ex.questions.forEach((q, idx) => {
                     const btn = document.createElement('button');
@@ -1364,8 +1381,12 @@
 
                     if (idx === ex.currentIndex) btn.classList.add('current');
                     if (ex.locked[q.questionId]) {
-                      const isCorrect = ex.answers[q.questionId] === q.correctAnswer;
-                      btn.classList.add(isCorrect ? 'correct' : 'incorrect');
+                      if (secureExam) {
+                        btn.classList.add('locked');
+                      } else {
+                        const isCorrect = ex.answers[q.questionId] === q.correctAnswer;
+                        btn.classList.add(isCorrect ? 'correct' : 'incorrect');
+                      }
                     }
 
                     btn.addEventListener('click', () => goToQuestion(idx));
@@ -1378,6 +1399,8 @@
                   const q = ex.questions[ex.currentIndex];
                   const isAnswered = Boolean(ex.locked[q.questionId]);
                   const selected = ex.answers[q.questionId] || '';
+                  const secureExam = isSecureExamMode(ex);
+                  const secureImmediate = isSecureImmediateMode(ex);
 
                   // Re-trigger subtle card animation
                   const card = $('flashcardCard');
@@ -1386,9 +1409,17 @@
                   card.style.animation = '';
 
                   $('cardQuestionBadge').textContent = 'Question ' + (ex.currentIndex + 1) + ' • ' + q.subject;
-                  $('cardStatusBadge').textContent = isAnswered
-                    ? (selected === q.correctAnswer ? '✓ Answered Correctly' : '✕ Answered Incorrectly')
-                    : (ex.isChallenge ? 'Tap an option (server-verified)' : 'Tap an option below');
+                  if (ex.checkingAnswer && ex.checkingQuestionId === q.questionId) {
+                    $('cardStatusBadge').textContent = '⏳ Verifying on server...';
+                  } else if (isAnswered) {
+                    $('cardStatusBadge').textContent = secureExam
+                      ? '✓ Answer Locked (Revealed on Submit)'
+                      : (selected === q.correctAnswer ? '✓ Answered Correctly' : '✕ Answered Incorrectly');
+                  } else {
+                    $('cardStatusBadge').textContent = secureImmediate
+                      ? 'Tap an option (fast server check)'
+                      : (secureExam ? 'Tap an option (0ms Secure Exam)' : 'Tap an option below');
+                  }
 
                   const qText = resolveBilingual(q.question, q.questionMr);
                   renderBilingualNode($('cardQuestionText'), qText.primary, qText.secondary, 'bilingual-sub');
@@ -1402,14 +1433,21 @@
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = 'option-btn';
-                    btn.disabled = isAnswered;
+                    btn.dataset.optionKey = key;
+                    btn.disabled = isAnswered || Boolean(ex.checkingAnswer);
 
-                    if (isAnswered && q.correctAnswer) {
-                      if (key === q.correctAnswer) {
-                        btn.classList.add('opt-correct');
-                      } else if (key === selected && selected !== q.correctAnswer) {
-                        btn.classList.add('opt-wrong');
+                    if (isAnswered) {
+                      if (secureExam) {
+                        if (key === selected) btn.classList.add('opt-locked');
+                      } else if (q.correctAnswer) {
+                        if (key === q.correctAnswer) {
+                          btn.classList.add('opt-correct');
+                        } else if (key === selected && selected !== q.correctAnswer) {
+                          btn.classList.add('opt-wrong');
+                        }
                       }
+                    } else if (ex.checkingAnswer && ex.checkingQuestionId === q.questionId && ex.pendingOptionKey === key) {
+                      btn.classList.add('opt-verifying');
                     }
 
                     const keySpan = document.createElement('span');
@@ -1426,9 +1464,9 @@
                     grid.appendChild(btn);
                   });
 
-                  // Render explanation & important points if answered
+                  // Render explanation & important points if answered (hidden in Secure Exam mode until submit)
                   const feedbackPanel = $('cardFeedbackPanel');
-                  if (isAnswered && q.correctAnswer) {
+                  if (isAnswered && q.correctAnswer && !secureExam) {
                     feedbackPanel.classList.remove('hidden');
                     const isRight = selected === q.correctAnswer;
                     const verdictEl = $('feedbackVerdict');
@@ -1510,9 +1548,17 @@
                     return;
                   }
 
-                  if (ex.isChallenge) {
+                  if (isSecureImmediateMode(ex)) {
                     ex.checkingAnswer = true;
-                    setLoading(true, 'Verifying answer with server...');
+                    ex.checkingQuestionId = q.questionId;
+                    ex.pendingOptionKey = optionKey;
+                    $('cardStatusBadge').textContent = '⏳ Verifying on server...';
+                    Array.from($('cardOptionsGrid').querySelectorAll('.option-btn')).forEach((btn) => {
+                      btn.disabled = true;
+                      if (btn.dataset.optionKey === optionKey) {
+                        btn.classList.add('opt-verifying');
+                      }
+                    });
                     try {
                       const res = await apiPost('checkChallengeAnswer', {
                         attemptId: ex.attemptId,
@@ -1533,25 +1579,31 @@
                       return;
                     } finally {
                       ex.checkingAnswer = false;
-                      setLoading(false);
+                      ex.checkingQuestionId = null;
+                      ex.pendingOptionKey = null;
+                      if (!ex.locked[q.questionId]) {
+                        renderCurrentFlashcard();
+                      }
                     }
                   }
 
                   ex.locked[q.questionId] = true;
                   ex.answers[q.questionId] = optionKey;
 
-                  const isCorrect = optionKey === q.correctAnswer;
-                  if (isCorrect) {
-                    ex.score += 1;
-                    ex.streak += 1;
-                    if (ex.streak > ex.bestStreak) ex.bestStreak = ex.streak;
-                    const bonus = ex.streak >= 3 ? 5 : 0;
-                    ex.xpEarned += 10 + bonus;
-                    playSound('correct', ex.streak);
-                    checkLiveAchievements();
-                  } else {
-                    ex.streak = 0;
-                    playSound('wrong');
+                  if (!isSecureExamMode(ex)) {
+                    const isCorrect = optionKey === q.correctAnswer;
+                    if (isCorrect) {
+                      ex.score += 1;
+                      ex.streak += 1;
+                      if (ex.streak > ex.bestStreak) ex.bestStreak = ex.streak;
+                      const bonus = ex.streak >= 3 ? 5 : 0;
+                      ex.xpEarned += 10 + bonus;
+                      playSound('correct', ex.streak);
+                      checkLiveAchievements();
+                    } else {
+                      ex.streak = 0;
+                      playSound('wrong');
+                    }
                   }
 
                   updateExamHud();
@@ -1645,7 +1697,11 @@
                       isChallenge: true,
                       attemptId: ex.attemptId,
                       challengeId: ex.challenge.challengeId,
-                      timeTakenSeconds: timeTakenSeconds
+                      timeTakenSeconds: timeTakenSeconds,
+                      responses: ex.questions.map((q) => ({
+                        questionId: q.questionId,
+                        selectedAnswer: ex.answers[q.questionId] || ''
+                      }))
                     }
                     : {
                       isChallenge: false,
@@ -1666,14 +1722,15 @@
                 async function submitAndRenderResults(submitPayload) {
                   const ex = state.exam;
                   const total = ex.questions.length;
+                  const pendingVerify = isSecureExamMode(ex);
                   let correct = 0;
                   let incorrect = 0;
                   let unanswered = 0;
                   ex.questions.forEach((q) => {
                     const sel = ex.answers[q.questionId] || '';
                     if (!sel) unanswered += 1;
-                    else if (q.correctAnswer && sel === q.correctAnswer) correct += 1;
-                    else incorrect += 1;
+                    else if (!pendingVerify && q.correctAnswer && sel === q.correctAnswer) correct += 1;
+                    else if (!pendingVerify) incorrect += 1;
                   });
                   const pct = total > 0 ? Math.round(((correct / total) * 100) * 100) / 100 : 0;
 
@@ -1685,9 +1742,12 @@
                     unanswered: unanswered,
                     percentage: pct,
                     timeTaken: formatSeconds(submitPayload.timeTakenSeconds),
-                    badge: pct >= 90 ? 'Grandmaster' : pct >= 75 ? 'Exam Topper' : pct >= 60 ? 'Rising Warrior' : pct >= 40 ? 'Steady Learner' : 'Keep Practicing',
+                    badge: pendingVerify
+                      ? 'Grading on Server...'
+                      : (pct >= 90 ? 'Grandmaster' : pct >= 75 ? 'Exam Topper' : pct >= 60 ? 'Rising Warrior' : pct >= 40 ? 'Steady Learner' : 'Keep Practicing'),
                     badgesEarned: ex.badges.slice(),
-                    isChallenge: Boolean(ex.isChallenge)
+                    isChallenge: Boolean(ex.isChallenge),
+                    pendingVerification: pendingVerify
                   });
                   showView('results');
 
@@ -1770,19 +1830,22 @@
                 }
 
                 function renderResultsScreen(summary) {
-                  $('resScore').textContent = summary.score + ' / ' + summary.totalQuestions;
-                  $('resAccuracy').textContent = summary.percentage + '%';
-                  $('resCorrect').textContent = summary.correct;
-                  $('resIncorrect').textContent = summary.incorrect;
+                  const isPending = Boolean(summary.pendingVerification);
+                  $('resScore').textContent = (isPending ? '...' : summary.score) + ' / ' + summary.totalQuestions;
+                  $('resAccuracy').textContent = isPending ? '...' : (summary.percentage + '%');
+                  $('resCorrect').textContent = isPending ? '...' : summary.correct;
+                  $('resIncorrect').textContent = isPending ? '...' : summary.incorrect;
                   $('resUnanswered').textContent = summary.unanswered;
                   $('resTimeTaken').textContent = summary.timeTaken;
                   $('resultsBadgeText').textContent = summary.badge;
 
-                  let emoji = '💪';
-                  if (summary.percentage >= 90) emoji = '👑';
-                  else if (summary.percentage >= 75) emoji = '🏆';
-                  else if (summary.percentage >= 60) emoji = '🚀';
-                  else if (summary.percentage >= 40) emoji = '📘';
+                  let emoji = isPending ? '⏳' : '💪';
+                  if (!isPending) {
+                    if (summary.percentage >= 90) emoji = '👑';
+                    else if (summary.percentage >= 75) emoji = '🏆';
+                    else if (summary.percentage >= 60) emoji = '🚀';
+                    else if (summary.percentage >= 40) emoji = '📘';
+                  }
                   $('resultsBadgeEmoji').textContent = emoji;
 
                   const badgesRow = $('earnedBadgesRow');
@@ -2325,6 +2388,7 @@
         <div class="challenge-meta-pills">
           ${countdownHtml}
           ${typeChip}
+          <span class="meta-chip">${escapeHtml(formatFeedbackModeLabel(ch.feedbackMode))}</span>
           <span class="meta-chip">📚 ${escapeHtml(scopeLabel)}</span>
           ${dateBadgeHtml}
           <span class="meta-chip">❓ ${escapeHtml(ch.questionCount)} Qs${isDaily ? '/day' : ''}</span>
@@ -2481,6 +2545,7 @@
                     state.exam = {
                       isChallenge: true,
                       challenge: res.challenge,
+                      feedbackMode: (res.challenge && res.challenge.feedbackMode) || 'SPEED',
                       attemptId: res.attemptId,
                       subject: res.challenge.subject,
                       subtopic: res.challenge.subtopic,
@@ -2497,6 +2562,8 @@
                       timeLimitSec: (res.challenge.timeLimitMin || 0) * 60,
                       timerInterval: null,
                       checkingAnswer: false,
+                      checkingQuestionId: null,
+                      pendingOptionKey: null,
                       submitted: false
                     };
 
@@ -2913,7 +2980,7 @@
       tr.innerHTML = `
         <td>
           <strong>${escapeHtml(ch.title)}</strong>
-          <div class="hint-text mono">${escapeHtml(ch.challengeId)} • ${isDaily ? '🗓️ Daily' : '⚡ Standard'}</div>
+          <div class="hint-text mono">${escapeHtml(ch.challengeId)} • ${isDaily ? '🗓️ Daily' : '⚡ Standard'} • ${escapeHtml(formatFeedbackModeLabel(ch.feedbackMode))}</div>
         </td>
         <td>
           ${escapeHtml(scope)}
@@ -3009,6 +3076,7 @@
     $('adminChTimeLimit').value = ch.timeLimitMin || 0;
     $('adminChMaxAttempts').value = ch.maxAttempts != null ? ch.maxAttempts : 1;
     $('adminChBonusXp').value = ch.bonusXp || 0;
+    $('adminChFeedbackMode').value = ch.feedbackMode || 'SPEED';
     $('adminChStatus').value = isClone ? 'Draft' : (ch.status || 'Draft');
     $('adminChStartAt').value = toDatetimeLocalValue(ch.startAt);
     $('adminChEndAt').value = toDatetimeLocalValue(ch.endAt);
@@ -3019,6 +3087,7 @@
   function resetAdminChallengeForm() {
     $('adminChallengeForm').reset();
     $('adminChallengeId').value = '';
+    $('adminChFeedbackMode').value = 'SPEED';
     $('adminChallengeFormTitle').textContent = '➕ Create New Target Challenge';
     $('adminCancelEditChallengeBtn').classList.add('hidden');
     $('adminSaveChallengeBtn').textContent = 'Save Target Challenge 🚀';
@@ -3063,6 +3132,7 @@
       timeLimitMin: $('adminChTimeLimit').value,
       maxAttempts: $('adminChMaxAttempts').value,
       bonusXp: $('adminChBonusXp').value,
+      feedbackMode: $('adminChFeedbackMode').value,
       status: $('adminChStatus').value,
       startAt: $('adminChStartAt').value,
       endAt: $('adminChEndAt').value
