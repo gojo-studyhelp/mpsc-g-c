@@ -1548,7 +1548,8 @@
                     return;
                   }
 
-                  if (isSecureImmediateMode(ex)) {
+                  const needsServerCheck = isSecureImmediateMode(ex) || (ex.isChallenge && !isSecureExamMode(ex) && !q.correctAnswer);
+                  if (needsServerCheck) {
                     ex.checkingAnswer = true;
                     ex.checkingQuestionId = q.questionId;
                     ex.pendingOptionKey = optionKey;
@@ -2542,10 +2543,13 @@
                     }
 
                     stopExamTimer();
+                    const hasInlineAnswers = Boolean(res.questions[0] && res.questions[0].correctAnswer);
+                    const resolvedFeedbackMode = (res.challenge && res.challenge.feedbackMode)
+                      || (hasInlineAnswers ? 'SPEED' : 'SECURE_IMMEDIATE');
                     state.exam = {
                       isChallenge: true,
                       challenge: res.challenge,
-                      feedbackMode: (res.challenge && res.challenge.feedbackMode) || 'SPEED',
+                      feedbackMode: resolvedFeedbackMode,
                       attemptId: res.attemptId,
                       subject: res.challenge.subject,
                       subtopic: res.challenge.subtopic,
