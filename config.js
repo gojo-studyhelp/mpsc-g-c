@@ -1,4 +1,4 @@
-/**11
+/**
  * ============================================================================
  * CIVIL KATTA EXAM ARENA — FRONTEND CONFIGURATION (config.js)
  * ============================================================================
@@ -19,7 +19,7 @@ window.APP_CONFIG = {
    * (Execute as: Me | Who has access: Anyone), paste the Web App URL below.
    * Example: 'https://script.google.com/macros/s/AKfycb.../exec'
    */
-  API_URL: 'https://script.google.com/macros/s/AKfycbwdfHMvK9_ZICxUII_dzlhDF6Y_b0JO_DcokQauN33-xGCbYyV0UkAMBTkdKAGhD0hzXg/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbzorsPLSCrTkFwOR8nUrhseHIRFVj6Z4WyvazySPYl5_4UZwOWUVhtSRA15_sZMkRjrOQ/exec',
 
   QUESTION_COUNT_OPTIONS: [10, 20, 25, 50, 'ALL'],
   REQUEST_TIMEOUT_MS: 25000,
